@@ -2,24 +2,20 @@ defmodule MRSeq do
 
   def map_phase(files, mapf) do
 
-    # Combine all the files into a single string
 
-    combined_words = Enum.map_join(files, " ", fn f ->
-        {:ok, result} = File.read(f)
-        IO.inspect(result, label: "Before storing to combined words")
-        result
+    map_results = Enum.map(files, fn f ->
+      {:ok, result} = File.read(f)
+      mapf.(f, result)
     end)
 
-    IO.inspect(combined_words, label: "combing the files")
+    ##############################IO.inspect(map_results, label: "map results")
 
+    joined_results = Enum.concat(map_results)
 
-    # Run the string through the mapf function.
+    #############IO.inspect(joined_results, label: "joined results")
 
-    final_output = mapf.(nil, combined_words)
+    joined_results
 
-    IO.inspect(final_output, label: "After map")
-
-    final_output
 
     # input: ["f1", "f2"] with
     # f1: "a b"
@@ -35,13 +31,9 @@ defmodule MRSeq do
     # sort the intermediate output by key. So that all values for a given key are together
 
     sorted_intermediate = Enum.sort(intermediate)
-    IO.inspect(sorted_intermediate, label: "THE INTERMEDIATE")
+    #########################IO.inspect(sorted_intermediate, label: "THE INTERMEDIATE")
 
-    #2. Partition the sorted list into slices consisting of key/value pairs with the same key. ==============
-
-    # split_intermediate = Enum.split_while(sorted_intermediate, &(&1.fruit == &1.fruit))
-
-    # IO.inspect(split_intermediate, label: "THE SPLIT INTERMEDIATE")
+    #2. Partition the sorted list into slices consisting of key/value pairs with the same key.
 
     reduced_intermediate = Enum.reduce(sorted_intermediate, [], fn {k, v}, acc ->
       case acc do
@@ -53,18 +45,21 @@ defmodule MRSeq do
       end
     end)
 
-    IO.inspect(reduced_intermediate, label: "reduced intermediates")
-
+    #IO.inspect(reduced_intermediate, label: "reduced intermediates")
 
     final_output = Enum.map(reduced_intermediate, fn {k, v} ->
-      {k, Integer.to_string(reducef.(k, v))}
+      {k, reducef.(k, v)}
     end)
 
     # output for the word count reducer
     #[{"a", "3"}, {"b", "1"}]
-    Enum.sort(final_output)
+    sorted_output = Enum.sort(final_output)
 
-    final_output
+    #IO.inspect(sorted_output, label: "FINAL OUTPUT")
+
+    sorted_output_final = Enum.to_list(sorted_output)
+
+    sorted_output_final
 
   end
 
