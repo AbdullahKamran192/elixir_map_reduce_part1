@@ -31,6 +31,9 @@ defmodule MRSeq do
     # sort the intermediate output by key. So that all values for a given key are together
 
     sorted_intermediate = Enum.sort(intermediate)
+
+
+    IO.inspect(sorted_intermediate, label: "SORTED LABELS: ")
     #########################IO.inspect(sorted_intermediate, label: "THE INTERMEDIATE")
 
     #2. Partition the sorted list into slices consisting of key/value pairs with the same key.
@@ -45,7 +48,7 @@ defmodule MRSeq do
       end
     end)
 
-    #IO.inspect(reduced_intermediate, label: "reduced intermediates")
+    IO.inspect(reduced_intermediate, label: "reduced intermediates: ")
 
     final_output = Enum.map(reduced_intermediate, fn {k, v} ->
       {k, reducef.(k, v)}
@@ -55,9 +58,11 @@ defmodule MRSeq do
     #[{"a", "3"}, {"b", "1"}]
     sorted_output = Enum.sort(final_output)
 
-    #IO.inspect(sorted_output, label: "FINAL OUTPUT")
+    IO.inspect(sorted_output, label: "sorted output: ")
 
     sorted_output_final = Enum.to_list(sorted_output)
+
+    IO.inspect(sorted_output_final, label: "SORTED OUTPUT FINAL: ")
 
     sorted_output_final
 
